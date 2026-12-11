@@ -6,7 +6,7 @@ this module only keeps the invoke-time boundary:
 
 - POST ``/plugin/{tenant_id}/dispatch/tool/invoke``
 - request headers ``X-Api-Key``, ``X-Plugin-ID``, ``X-Plugin-Unique-Identifier``, and ``Content-Type``
-- top-level ``user_id`` forwarding when shared execution context includes one
+- top-level ``user_id``, ``conversation_id``, and ``app_id`` forwarding when shared execution context includes them
 - stream decoding and blob-chunk merging for agent observations
 
 The shared execution-context layer still owns tenant/user daemon context, while
@@ -160,7 +160,8 @@ class DifyPluginDaemonToolClient:
     Callers provide business-level provider/tool/credential data per invocation,
     while this client supplies daemon transport identity from shared runtime
     context: tenant path segment, daemon API key, plugin ID and complete package
-    identifier headers, and optional top-level ``user_id``.
+    identifier headers, and optional top-level ``user_id``, ``conversation_id``,
+    and ``app_id``.
     """
 
     plugin_daemon_url: str
@@ -170,6 +171,8 @@ class DifyPluginDaemonToolClient:
     user_id: str | None
     http_client: httpx.AsyncClient = field(repr=False)
     plugin_unique_identifier: str | None = None
+    conversation_id: str | None = None
+    app_id: str | None = None
 
     def __post_init__(self) -> None:
         if (
@@ -215,13 +218,18 @@ class DifyPluginDaemonToolClient:
         """Send one daemon stream request and yield typed items.
 
         The daemon expects the actual invoke payload nested under ``data``. When
-        the shared plugin context included ``user_id``, it is forwarded as a
-        top-level peer to ``data`` so daemon-side auditing and credential logic
-        can attribute the request to the end user.
+        the shared plugin context includes ``user_id``, ``conversation_id``, or
+        ``app_id``, they are forwarded as top-level peers to ``data`` so the
+        plugin SDK session and daemon auditing receive authoritative runtime
+        context.
         """
         payload: dict[str, object] = {"data": to_plugin_daemon_jsonable(dict(request_data))}
         if self.user_id is not None:
             payload["user_id"] = self.user_id
+        if self.conversation_id is not None:
+            payload["conversation_id"] = self.conversation_id
+        if self.app_id is not None:
+            payload["app_id"] = self.app_id
 
         url = f"{self.plugin_daemon_url}/{path}"
         async with self.http_client.stream("POST", url, headers=self._headers(), json=payload) as response:
