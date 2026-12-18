@@ -41,5 +41,7 @@ class Capability(AbstractCapability[Deps]):
             plugin_daemon_url=deps.services.plugin_daemon_url,
             plugin_daemon_api_key=deps.services.plugin_daemon_api_key,
             user_id=config.user_id,
+            conversation_id=config.conversation_id,
+            app_id=config.app_id,
             http_client=http_client,
         )
