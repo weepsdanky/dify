@@ -102,12 +102,7 @@ export const checkKeys = (keys: string[], canBeEmpty?: boolean): CheckKeysResult
 }
 
 export const hasDuplicateStr = (strArr: string[]) => {
-  const strObj: Record<string, number> = {}
-  strArr.forEach((str) => {
-    if (strObj[str]) strObj[str] += 1
-    else strObj[str] = 1
-  })
-  return !!Object.keys(strObj).find((key) => strObj[key]! > 1)
+  return new Set(strArr).size !== strArr.length
 }
 
 const varRegex = /\{\{([a-z_]\w*)\}\}/gi
@@ -129,16 +124,7 @@ export const getVars = (value: string) => {
         return item.replace('{{', '').replace('}}', '')
       })
       .filter((key) => key.length <= MAX_VAR_KEY_LENGTH) || []
-  const keyObj: Record<string, boolean> = {}
-  // remove duplicate keys
-  const res: string[] = []
-  keys.forEach((key) => {
-    if (keyObj[key]) return
-
-    keyObj[key] = true
-    res.push(key)
-  })
-  return res
+  return Array.from(new Set(keys))
 }
 
 // Set the value of basePath
