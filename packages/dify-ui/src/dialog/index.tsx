@@ -59,7 +59,7 @@ function DialogDescription({ className, ...props }: DialogDescriptionProps) {
     <BaseDialog.Description
       className={(state) =>
         cn(
-          'system-xs-regular wrap-break-word text-text-tertiary',
+          'system-xs-regular wrap-break-word text-text-secondary',
           resolveClassName(className, state),
         )
       }

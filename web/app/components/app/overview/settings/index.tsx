@@ -660,7 +660,7 @@ export function SettingsDialog({
       <DialogContent className="w-130">
         <DialogHeader>
           <DialogTitle>{t(($) => $[`${prefixSettings}.title`], { ns: 'appOverview' })}</DialogTitle>
-          <DialogDescription className="text-text-secondary">
+          <DialogDescription>
             {t(($) => $[`${prefixSettings}.modalTip`], { ns: 'appOverview' })}
           </DialogDescription>
           <DialogHeaderCloseButton
