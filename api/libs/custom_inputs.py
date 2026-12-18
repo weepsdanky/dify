@@ -2,6 +2,8 @@
 
 import re
 
+from libs.time_parser import get_time_threshold
+
 
 def time_duration(value: str) -> str:
     """
@@ -17,7 +19,7 @@ def time_duration(value: str) -> str:
         The validated time duration string
 
     Raises:
-        ValueError: If the format is invalid
+        ValueError: If the format is invalid or the time threshold is out of range
     """
     if not value:
         raise ValueError("Time duration cannot be empty")
@@ -28,5 +30,10 @@ def time_duration(value: str) -> str:
             "Invalid time duration format. Use: <number>d (days), <number>h (hours), "
             "<number>m (minutes), or <number>s (seconds). Examples: 7d, 4h, 30m, 30s"
         )
+
+    try:
+        get_time_threshold(value)
+    except (OverflowError, ValueError) as error:
+        raise ValueError("Time duration is out of range") from error
 
     return value.lower()
