@@ -131,9 +131,7 @@ const CreatorsFilter = ({ value, onChange }: CreatorsFilterProps) => {
         >
           <ComboboxValue<string, true>>
             <span aria-hidden className="flex min-w-0 items-center">
-              <span className="px-1 text-text-tertiary group-data-popup-open/creators-trigger:text-text-secondary">
-                {creatorFilterLabel}
-              </span>
+              <span className="px-1 text-text-secondary">{creatorFilterLabel}</span>
               {selectedCount > 0 ? (
                 <AvatarGroup size="xs">
                   {selectedAvatarCreators.map((creator) => (

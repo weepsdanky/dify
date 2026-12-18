@@ -41,7 +41,7 @@ export function CreatedApiKeyDialog({
       >
         <DialogHeader>
           <DialogTitle>{t(($) => $['apiKeyModal.createdTitle'], { ns: 'appApi' })}</DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-text-secondary">
             {revealOnce
               ? t(($) => $['apiKeyModal.revealOnceTips'], { ns: 'appApi' })
               : t(($) => $['apiKeyModal.generateTips'], { ns: 'appApi' })}
