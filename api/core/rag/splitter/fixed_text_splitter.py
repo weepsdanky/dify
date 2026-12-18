@@ -111,26 +111,18 @@ class FixedRecursiveCharacterTextSplitter(EnhanceRecursiveCharacterTextSplitter)
                 )
                 final_chunks.extend(merged_text)
         else:
-            current_part = ""
+            start = 0
             current_length = 0
-            overlap_part = ""
-            overlap_part_length = 0
-            for s, s_len in zip(splits, s_lens, strict=False):
-                if current_length + s_len <= self._chunk_size - self._chunk_overlap:
-                    current_part += s
-                    current_length += s_len
-                elif current_length + s_len <= self._chunk_size:
-                    current_part += s
-                    current_length += s_len
-                    overlap_part += s
-                    overlap_part_length += s_len
-                else:
-                    final_chunks.append(current_part)
-                    current_part = overlap_part + s
-                    current_length = s_len + overlap_part_length
-                    overlap_part = ""
-                    overlap_part_length = 0
-            if current_part:
-                final_chunks.append(current_part)
+            for i, s_len in enumerate(s_lens):
+                if current_length + s_len > self._chunk_size and start < i:
+                    final_chunks.append("".join(splits[start:i]))
+                    while start < i and (
+                        current_length > self._chunk_overlap or current_length + s_len > self._chunk_size
+                    ):
+                        current_length -= s_lens[start]
+                        start += 1
+                current_length += s_len
+            if start < len(splits):
+                final_chunks.append("".join(splits[start:]))
 
         return final_chunks
