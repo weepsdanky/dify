@@ -52,6 +52,12 @@ class FixedRecursiveCharacterTextSplitter(EnhanceRecursiveCharacterTextSplitter)
 
         return final_chunks
 
+    @override
+    def _join_docs(self, docs: list[str], separator: str) -> str | None:
+        if self._keep_separator and not separator:
+            return "".join(docs) or None
+        return super()._join_docs(docs, separator)
+
     def recursive_split_text(self, text: str) -> list[str]:
         """Split incoming text and return chunks."""
 
@@ -70,7 +76,7 @@ class FixedRecursiveCharacterTextSplitter(EnhanceRecursiveCharacterTextSplitter)
 
         # Now that we have the separator, split the text
         if separator:
-            splits = re.split(r" +", text) if separator == " " else text.split(separator)
+            splits = re.split(r" +", text) if separator == " " and not self._keep_separator else text.split(separator)
             if self._keep_separator:
                 splits = [s + separator for s in splits[:-1]] + splits[-1:]
         else:
