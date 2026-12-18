@@ -133,7 +133,7 @@ export default function MailAndPasswordAuth({ isInvite, isEmailSetup }: MailAndP
             {t(($) => $.forget, { ns: 'login' })}
           </TextLink>
         ) : (
-          <span className="absolute inset-e-0 top-1 system-xs-regular text-components-button-secondary-accent-text-disabled">
+          <span className="absolute inset-e-0 top-1 system-xs-regular text-text-secondary">
             {t(($) => $.forget, { ns: 'login' })}
           </span>
         )}

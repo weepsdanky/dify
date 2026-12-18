@@ -105,7 +105,7 @@ export function CreatorFilter({ value, onChange }: CreatorFilterProps) {
               : 'border-transparent bg-components-input-bg-normal text-text-tertiary hover:bg-components-input-bg-hover',
           )}
         >
-          <span className="px-1 system-sm-regular text-text-tertiary">{label}</span>
+          <span className="px-1 system-sm-regular text-text-secondary">{label}</span>
           {selectedCreators.length > 0 && (
             <AvatarGroup size="xs">
               {selectedCreators.slice(0, 3).map((creator) => (

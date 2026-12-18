@@ -20,7 +20,7 @@ describe('MainNavSearchButton', () => {
     const container = document.createElement('div')
     container.innerHTML = renderToString(app)
     const getSearchButton = () =>
-      within(container).getByRole('button', { name: 'app.gotoAnything.searchTitle' })
+      within(container).getByRole('button', { name: /^app\.gotoAnything\.searchTitle \(/ })
     return { app, container, getSearchButton }
   }
 
@@ -39,6 +39,7 @@ describe('MainNavSearchButton', () => {
 
     try {
       await waitFor(() => expect(getSearchButton()).toHaveTextContent(label))
+      expect(getSearchButton()).toHaveAccessibleName(`app.gotoAnything.searchTitle (${label})`)
       expect(onRecoverableError).not.toHaveBeenCalled()
     } finally {
       act(() => root.unmount())

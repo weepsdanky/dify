@@ -358,7 +358,7 @@ function SettingsForm({
               ns: 'appOverview',
             })}
           />
-          <FieldDescription>
+          <FieldDescription className="text-text-secondary">
             {t(($) => $[`${prefixSettings}.webDescTip`], { ns: 'appOverview' })}
           </FieldDescription>
         </Field>
@@ -376,7 +376,7 @@ function SettingsForm({
                 }
               />
             </div>
-            <FieldDescription>
+            <FieldDescription className="text-text-secondary">
               {t(($) => $['answerIcon.description'], { ns: 'app' })}
             </FieldDescription>
           </Field>
@@ -415,7 +415,7 @@ function SettingsForm({
                 <FieldLabel>
                   {t(($) => $[`${prefixSettings}.chatColorTheme`], { ns: 'appOverview' })}
                 </FieldLabel>
-                <FieldDescription>
+                <FieldDescription className="text-text-secondary">
                   {t(($) => $[`${prefixSettings}.chatColorThemeDesc`], { ns: 'appOverview' })}
                 </FieldDescription>
               </div>
@@ -464,7 +464,7 @@ function SettingsForm({
               onCheckedChange={(v) => setInputInfo((item) => ({ ...item, show_workflow_steps: v }))}
             />
           </div>
-          <FieldDescription>
+          <FieldDescription className="text-text-secondary">
             {t(($) => $[`${prefixSettings}.workflow.showDesc`], { ns: 'appOverview' })}
           </FieldDescription>
         </Field>
@@ -479,7 +479,7 @@ function SettingsForm({
               </FieldLabel>
               {showUpgrade && <SettingsUpgradeButton />}
             </div>
-            <FieldDescription>
+            <FieldDescription className="text-text-secondary">
               {t(($) => $[`${prefixSettings}.more.inputPlaceholderTip`], {
                 ns: 'appOverview',
               })}
@@ -497,7 +497,7 @@ function SettingsForm({
               inputPlaceholderField
             )}
             {canCustomizePlaceholder && (
-              <FieldDescription className="text-end">
+              <FieldDescription className="text-end text-text-secondary">
                 {`${inputInfo.inputPlaceholder.length} / ${INPUT_PLACEHOLDER_MAX_LENGTH}`}
               </FieldDescription>
             )}
@@ -530,7 +530,7 @@ function SettingsForm({
                 )}
               </Tooltip>
             </div>
-            <FieldDescription id={copyrightDescriptionId}>
+            <FieldDescription id={copyrightDescriptionId} className="text-text-secondary">
               {t(($) => $[`${prefixSettings}.more.copyrightTip`], { ns: 'appOverview' })}
             </FieldDescription>
           </Field>
@@ -561,7 +561,7 @@ function SettingsForm({
           <FieldLabel>
             {t(($) => $[`${prefixSettings}.more.privacyPolicy`], { ns: 'appOverview' })}
           </FieldLabel>
-          <FieldDescription>
+          <FieldDescription className="text-text-secondary">
             <Trans
               i18nKey={($) => $[`${prefixSettings}.more.privacyPolicyTip`]}
               ns="appOverview"
@@ -584,7 +584,7 @@ function SettingsForm({
           <FieldLabel>
             {t(($) => $[`${prefixSettings}.more.customDisclaimer`], { ns: 'appOverview' })}
           </FieldLabel>
-          <FieldDescription>
+          <FieldDescription className="text-text-secondary">
             {t(($) => $[`${prefixSettings}.more.customDisclaimerTip`], { ns: 'appOverview' })}
           </FieldDescription>
           <Textarea
@@ -660,7 +660,7 @@ export function SettingsDialog({
       <DialogContent className="w-130">
         <DialogHeader>
           <DialogTitle>{t(($) => $[`${prefixSettings}.title`], { ns: 'appOverview' })}</DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-text-secondary">
             {t(($) => $[`${prefixSettings}.modalTip`], { ns: 'appOverview' })}
           </DialogDescription>
           <DialogHeaderCloseButton

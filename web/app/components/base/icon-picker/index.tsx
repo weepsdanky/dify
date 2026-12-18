@@ -1,6 +1,6 @@
 'use client'
 
-import type { ComponentProps, ReactNode, RefCallback } from 'react'
+import type { ComponentProps, ReactNode, RefCallback, RefObject } from 'react'
 import type { ImageIconInputValue } from './image-input'
 import { Button } from '@langgenius/dify-ui/button'
 import { cn } from '@langgenius/dify-ui/cn'
@@ -51,6 +51,7 @@ type IconPickerProps = {
 type IconPickerContextValue = Omit<IconPickerProps, 'children'> & {
   open: boolean
   setOpen: (open: boolean) => void
+  keyboardTarget: RefObject<HTMLElement | null>
 }
 
 const IconPickerContext = createContext<IconPickerContextValue | null>(null)
@@ -64,13 +65,26 @@ function useIconPicker(part: string) {
 /** Owns the committed icon and the open state for `IconPickerTrigger`, `IconPickerIcon` and `IconPickerContent`. */
 export function IconPicker({ value, onValueChange, children }: IconPickerProps) {
   const [open, setOpen] = useState(false)
+  const keyboardTarget = useRef<HTMLElement | null>(null)
   const contextValue = useMemo(
-    () => ({ value, onValueChange, open, setOpen }),
+    () => ({ value, onValueChange, open, setOpen, keyboardTarget }),
     [value, onValueChange, open],
   )
   return (
     <IconPickerContext value={contextValue}>
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        onOpenChangeComplete={(visible) => {
+          // An outer dialog can reclaim focus while the nested picker is opening.
+          const target = keyboardTarget.current
+          const popup = target?.closest('[role="dialog"]')
+          if (visible && target?.isConnected && popup && !popup.matches(':focus-within')) {
+            target.focus({ preventScroll: true })
+          }
+          keyboardTarget.current = null
+        }}
+      >
         {children}
       </Dialog>
     </IconPickerContext>
@@ -103,7 +117,7 @@ type IconPickerContentProps = {
 
 export function IconPickerContent({ enableImageUpload }: IconPickerContentProps) {
   const { t } = useTranslation(['app'])
-  const { value, onValueChange, open, setOpen } = useIconPicker('IconPickerContent')
+  const { value, onValueChange, open, setOpen, keyboardTarget } = useIconPicker('IconPickerContent')
   const popupRef = useRef<HTMLDivElement>(null)
   const focusTargetRef = useRef<HTMLElement | null>(null)
   const setFocusTarget = useCallback((element: HTMLElement | null) => {
@@ -113,9 +127,10 @@ export function IconPickerContent({ enableImageUpload }: IconPickerContentProps)
     <DialogContent
       ref={popupRef}
       backdropProps={{ forceRender: true }}
-      initialFocus={(interaction) =>
-        interaction === 'touch' ? popupRef.current : (focusTargetRef.current ?? true)
-      }
+      initialFocus={(interaction) => {
+        keyboardTarget.current = interaction === 'keyboard' ? focusTargetRef.current : null
+        return interaction === 'touch' ? popupRef.current : (focusTargetRef.current ?? true)
+      }}
       className="w-80.5 overflow-hidden"
     >
       <DialogTitle className="sr-only">

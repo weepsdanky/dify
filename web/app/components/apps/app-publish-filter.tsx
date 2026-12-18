@@ -67,7 +67,7 @@ export function AppPublishFilter({ value, onValueChange }: AppPublishFilterProps
         aria-describedby={scopeHintId}
         className="w-auto"
       >
-        <SelectValue className="text-text-tertiary">
+        <SelectValue className="text-text-secondary">
           {isFiltered ? undefined : publishStatusLabel}
         </SelectValue>
       </SelectTrigger>
