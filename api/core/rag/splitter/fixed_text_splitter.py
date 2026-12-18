@@ -52,12 +52,6 @@ class FixedRecursiveCharacterTextSplitter(EnhanceRecursiveCharacterTextSplitter)
 
         return final_chunks
 
-    @override
-    def _join_docs(self, docs: list[str], separator: str) -> str | None:
-        if self._keep_separator and not separator:
-            return "".join(docs) or None
-        return super()._join_docs(docs, separator)
-
     def recursive_split_text(self, text: str) -> list[str]:
         """Split incoming text and return chunks."""
 
@@ -73,6 +67,10 @@ class FixedRecursiveCharacterTextSplitter(EnhanceRecursiveCharacterTextSplitter)
                 separator = _s
                 new_separators = self._separators[i + 1 :]
                 break
+
+        # Repeated spaces carry formatting (e.g. tables). Keep them across chunk
+        # boundaries without changing how ordinary words and newlines are trimmed.
+        preserve_spaces = self._keep_separator and separator == " " and "  " in text
 
         # Now that we have the separator, split the text
         if separator:
@@ -95,7 +93,9 @@ class FixedRecursiveCharacterTextSplitter(EnhanceRecursiveCharacterTextSplitter)
                     _good_splits_lengths.append(s_len)
                 else:
                     if _good_splits:
-                        merged_text = self._merge_splits(_good_splits, _separator, _good_splits_lengths)
+                        merged_text = self._merge_splits(
+                            _good_splits, _separator, _good_splits_lengths, preserve_whitespace=preserve_spaces
+                        )
                         final_chunks.extend(merged_text)
                         _good_splits = []
                         _good_splits_lengths = []
@@ -106,7 +106,9 @@ class FixedRecursiveCharacterTextSplitter(EnhanceRecursiveCharacterTextSplitter)
                         final_chunks.extend(other_info)
 
             if _good_splits:
-                merged_text = self._merge_splits(_good_splits, _separator, _good_splits_lengths)
+                merged_text = self._merge_splits(
+                    _good_splits, _separator, _good_splits_lengths, preserve_whitespace=preserve_spaces
+                )
                 final_chunks.extend(merged_text)
         else:
             current_part = ""

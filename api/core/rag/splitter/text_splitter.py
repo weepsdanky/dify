@@ -95,7 +95,14 @@ class TextSplitter(BaseDocumentTransformer, ABC):
         else:
             return text
 
-    def _merge_splits(self, splits: Iterable[str], separator: str, lengths: list[int]) -> list[str]:
+    def _merge_splits(
+        self, splits: Iterable[str], separator: str, lengths: list[int], *, preserve_whitespace: bool = False
+    ) -> list[str]:
+        def join_chunk(parts: list[str]) -> str | None:
+            if preserve_whitespace:
+                return separator.join(parts) or None
+            return self._join_docs(parts, separator)
+
         # We now want to combine these smaller pieces into medium size
         # chunks to send to the LLM.
         separator_len = self._length_function([separator])[0]
@@ -110,7 +117,7 @@ class TextSplitter(BaseDocumentTransformer, ABC):
                         "Created a chunk of size %s, which is longer than the specified %s", total, self._chunk_size
                     )
                 if len(current_doc) > 0:
-                    doc = self._join_docs(current_doc, separator)
+                    doc = join_chunk(current_doc)
                     if doc is not None:
                         docs.append(doc)
                     # Keep on popping if:
@@ -125,7 +132,7 @@ class TextSplitter(BaseDocumentTransformer, ABC):
                         current_doc = current_doc[1:]
             current_doc.append(d)
             total += _len + (separator_len if len(current_doc) > 1 else 0)
-        doc = self._join_docs(current_doc, separator)
+        doc = join_chunk(current_doc)
         if doc is not None:
             docs.append(doc)
         return docs
