@@ -20,6 +20,23 @@ const formatFindings = (findings: AxeResults['violations']) =>
     .join('\n\n')
 
 const checkCurrentPage = async (world: DifyWorld, level: WcagLevel) => {
+  // Measure the settled colors, including portals mounted outside the page content.
+  await expect
+    .poll(() =>
+      world
+        .getPage()
+        .evaluate(
+          () =>
+            document
+              .getAnimations()
+              .filter(
+                (animation) =>
+                  animation.playState === 'running' &&
+                  animation.effect?.getTiming().iterations !== Infinity,
+              ).length,
+        ),
+    )
+    .toBe(0)
   const results = await new AxeBuilder({ page: world.getPage() })
     .withTags(wcagTagsByLevel[level])
     .analyze()

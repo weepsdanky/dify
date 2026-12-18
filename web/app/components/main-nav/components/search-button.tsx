@@ -27,14 +27,14 @@ export function MainNavSearchButton() {
       render={
         <button
           type="button"
-          aria-label={`${t(($) => $['gotoAnything.searchTitle'], { ns: 'app' })} (${shortcut})`}
           aria-keyshortcuts={ariaKeyShortcuts}
           className="flex h-8 items-center gap-1.5 overflow-hidden rounded-[10px] p-2 text-text-tertiary transition-colors hover:bg-state-base-hover hover:text-text-secondary"
         />
       }
     >
       <span aria-hidden className="i-custom-vender-main-nav-quick-search h-4 w-4" />
-      <Badge aria-hidden="true">{shortcut}</Badge>
+      <span className="sr-only">{t(($) => $['gotoAnything.searchTitle'], { ns: 'app' })}</span>
+      <Badge>{shortcut}</Badge>
     </DialogTrigger>
   )
 }

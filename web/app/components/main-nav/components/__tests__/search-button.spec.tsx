@@ -20,7 +20,7 @@ describe('MainNavSearchButton', () => {
     const container = document.createElement('div')
     container.innerHTML = renderToString(app)
     const getSearchButton = () =>
-      within(container).getByRole('button', { name: /^app\.gotoAnything\.searchTitle \(/ })
+      within(container).getByRole('button', { name: /^app\.gotoAnything\.searchTitle / })
     return { app, container, getSearchButton }
   }
 
@@ -39,7 +39,7 @@ describe('MainNavSearchButton', () => {
 
     try {
       await waitFor(() => expect(getSearchButton()).toHaveTextContent(label))
-      expect(getSearchButton()).toHaveAccessibleName(`app.gotoAnything.searchTitle (${label})`)
+      expect(getSearchButton()).toHaveAccessibleName(`app.gotoAnything.searchTitle ${label}`)
       expect(onRecoverableError).not.toHaveBeenCalled()
     } finally {
       act(() => root.unmount())
@@ -66,7 +66,7 @@ describe('MainNavSearchButton', () => {
     async ({ platform, userAgent, initialLabel, shortcut, label }) => {
       const { app, container, getSearchButton } = renderSearchButtonSSR(platform, userAgent)
 
-      expect(getSearchButton().textContent).toBe(initialLabel)
+      expect(getSearchButton().lastElementChild?.textContent).toBe(initialLabel)
       expect(getSearchButton()).toHaveAttribute('aria-keyshortcuts', shortcut)
 
       await expectCleanHydration(app, container, getSearchButton, label)
@@ -87,7 +87,7 @@ describe('MainNavSearchButton', () => {
     async ({ platform, label }) => {
       const { app, container, getSearchButton } = renderSearchButtonSSR(platform, null)
 
-      expect(getSearchButton().textContent).toBe('CtrlK')
+      expect(getSearchButton().lastElementChild?.textContent).toBe('CtrlK')
       expect(getSearchButton()).not.toHaveAttribute('aria-keyshortcuts')
 
       await expectCleanHydration(app, container, getSearchButton, label)

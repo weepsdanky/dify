@@ -51,7 +51,7 @@ type IconPickerProps = {
 type IconPickerContextValue = Omit<IconPickerProps, 'children'> & {
   open: boolean
   setOpen: (open: boolean) => void
-  keyboardTarget: RefObject<HTMLElement | null>
+  focusTargetRef: RefObject<HTMLElement | null>
 }
 
 const IconPickerContext = createContext<IconPickerContextValue | null>(null)
@@ -65,9 +65,9 @@ function useIconPicker(part: string) {
 /** Owns the committed icon and the open state for `IconPickerTrigger`, `IconPickerIcon` and `IconPickerContent`. */
 export function IconPicker({ value, onValueChange, children }: IconPickerProps) {
   const [open, setOpen] = useState(false)
-  const keyboardTarget = useRef<HTMLElement | null>(null)
+  const focusTargetRef = useRef<HTMLElement | null>(null)
   const contextValue = useMemo(
-    () => ({ value, onValueChange, open, setOpen, keyboardTarget }),
+    () => ({ value, onValueChange, open, setOpen, focusTargetRef }),
     [value, onValueChange, open],
   )
   return (
@@ -77,12 +77,11 @@ export function IconPicker({ value, onValueChange, children }: IconPickerProps) 
         onOpenChange={setOpen}
         onOpenChangeComplete={(visible) => {
           // An outer dialog can reclaim focus while the nested picker is opening.
-          const target = keyboardTarget.current
+          const target = focusTargetRef.current
           const popup = target?.closest('[role="dialog"]')
           if (visible && target?.isConnected && popup && !popup.matches(':focus-within')) {
             target.focus({ preventScroll: true })
           }
-          keyboardTarget.current = null
         }}
       >
         {children}
@@ -117,20 +116,21 @@ type IconPickerContentProps = {
 
 export function IconPickerContent({ enableImageUpload }: IconPickerContentProps) {
   const { t } = useTranslation(['app'])
-  const { value, onValueChange, open, setOpen, keyboardTarget } = useIconPicker('IconPickerContent')
+  const { value, onValueChange, open, setOpen, focusTargetRef } = useIconPicker('IconPickerContent')
   const popupRef = useRef<HTMLDivElement>(null)
-  const focusTargetRef = useRef<HTMLElement | null>(null)
-  const setFocusTarget = useCallback((element: HTMLElement | null) => {
-    focusTargetRef.current = element
-  }, [])
+  const setFocusTarget = useCallback(
+    (element: HTMLElement | null) => {
+      focusTargetRef.current = element
+    },
+    [focusTargetRef],
+  )
   return (
     <DialogContent
       ref={popupRef}
       backdropProps={{ forceRender: true }}
-      initialFocus={(interaction) => {
-        keyboardTarget.current = interaction === 'keyboard' ? focusTargetRef.current : null
-        return interaction === 'touch' ? popupRef.current : (focusTargetRef.current ?? true)
-      }}
+      initialFocus={(interaction) =>
+        interaction === 'touch' ? popupRef.current : (focusTargetRef.current ?? true)
+      }
       className="w-80.5 overflow-hidden"
     >
       <DialogTitle className="sr-only">
