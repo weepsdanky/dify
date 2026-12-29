@@ -12,16 +12,19 @@ from graphon.model_runtime.model_providers.base.large_language_model import Larg
 
 class ModelConfigConverter:
     @classmethod
-    def convert(cls, app_config: EasyUIBasedAppConfig) -> ModelConfigWithCredentialsEntity:
+    def convert(
+        cls, app_config: EasyUIBasedAppConfig, *, user_id: str | None = None
+    ) -> ModelConfigWithCredentialsEntity:
         """
         Convert app model config dict to entity.
         :param app_config: app config
+        :param user_id: Runtime caller ID scoped to this model bundle.
         :raises ProviderTokenNotInitError: provider token not init error
         :return: app orchestration config entity
         """
         model_config = app_config.model
 
-        provider_manager = create_plugin_provider_manager(tenant_id=app_config.tenant_id)
+        provider_manager = create_plugin_provider_manager(tenant_id=app_config.tenant_id, user_id=user_id)
         provider_model_bundle = provider_manager.get_provider_model_bundle(
             tenant_id=app_config.tenant_id, provider=model_config.provider, model_type=ModelType.LLM
         )

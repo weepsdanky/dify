@@ -166,7 +166,9 @@ class TestChatAppGenerator:
                     variables=[], external_data_variables=[], app_model_config_dict={}, app_mode=AppMode.CHAT
                 ),
             ),
-            patch("core.app.apps.chat.app_generator.ModelConfigConverter.convert", return_value=SimpleNamespace()),
+            patch(
+                "core.app.apps.chat.app_generator.ModelConfigConverter.convert", return_value=SimpleNamespace()
+            ) as convert_model,
             patch("core.app.apps.chat.app_generator.FileUploadConfigManager.convert", return_value=None),
             patch("core.app.apps.chat.app_generator.file_factory.build_from_mappings", return_value=[]),
             patch(
@@ -195,6 +197,7 @@ class TestChatAppGenerator:
             )
 
         assert result == {"ok": True}
+        assert convert_model.call_args.kwargs["user_id"] == user.id
         assert get_conversation.call_args.kwargs["session"] is unbound_session
         assert generate_entity.call_args.kwargs["extras"]["trace_session_id"] == "session-1"
 

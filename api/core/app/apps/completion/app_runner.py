@@ -187,7 +187,9 @@ class CompletionAppRunner(AppRunner):
         self.recalc_llm_max_tokens(model_config=application_generate_entity.model_conf, prompt_messages=prompt_messages)
 
         # Invoke model
-        model_instance = ModelManager.for_tenant(tenant_id=app_config.tenant_id).get_model_instance(
+        model_instance = ModelManager.for_tenant(
+            tenant_id=app_config.tenant_id, user_id=application_generate_entity.user_id
+        ).get_model_instance(
             tenant_id=app_config.tenant_id,
             provider=application_generate_entity.model_conf.provider,
             model_type=ModelType.LLM,

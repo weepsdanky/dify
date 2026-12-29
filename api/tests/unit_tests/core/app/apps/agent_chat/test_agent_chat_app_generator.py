@@ -107,7 +107,7 @@ class TestAgentChatAppGeneratorGenerate:
             "core.app.apps.agent_chat.app_generator.AgentChatAppConfigManager.get_app_config",
             return_value=app_config,
         )
-        mocker.patch(
+        convert_model = mocker.patch(
             "core.app.apps.agent_chat.app_generator.ModelConfigConverter.convert",
             return_value=mocker.MagicMock(),
         )
@@ -169,6 +169,7 @@ class TestAgentChatAppGeneratorGenerate:
         )
 
         assert result == {"result": "ok"}
+        convert_model.assert_called_once_with(app_config, user_id=user.id)
         assert generator._get_app_model_config.call_args.kwargs["session"] is session
         assert generator._init_generate_records.call_args.kwargs["session"] is session
         assert generate_entity.call_args.kwargs["extras"]["trace_session_id"] == "session-1"

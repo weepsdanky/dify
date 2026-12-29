@@ -235,7 +235,7 @@ class TestCompletionAppRunner:
 
         runner.run(app_generate_entity, MagicMock(), MagicMock(id="msg"), sqlite_session)
 
-        model_manager_factory.assert_called_once_with(tenant_id=TENANT_ID)
+        model_manager_factory.assert_called_once_with(tenant_id=TENANT_ID, user_id=app_generate_entity.user_id)
         model_manager.get_model_instance.assert_called_once_with(
             tenant_id=TENANT_ID,
             provider="provider",
