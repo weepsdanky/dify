@@ -83,6 +83,14 @@ class TestModelConfigConverter:
     # Positive Scenarios
     # =============================
 
+    def test_bind_runtime_caller(self, mock_app_config, mock_provider_bundle, mocker: MockerFixture):
+        factory = mocker.patch(
+            "core.app.app_config.easy_ui_based_app.model_config.converter.create_plugin_provider_manager"
+        )
+        factory.return_value.get_provider_model_bundle.return_value = mock_provider_bundle
+        ModelConfigConverter.convert(mock_app_config, user_id="caller")
+        factory.assert_called_once_with(tenant_id=mock_app_config.tenant_id, user_id="caller")
+
     def test_convert_success_default_mode(self, mock_app_config, patch_provider_manager):
         result = ModelConfigConverter.convert(mock_app_config)
 

@@ -179,7 +179,7 @@ class AgentChatAppGenerator(MessageBasedAppGenerator):
             application_generate_entity = AgentChatAppGenerateEntity(
                 task_id=str(uuid.uuid4()),
                 app_config=app_config,
-                model_conf=ModelConfigConverter.convert(app_config),
+                model_conf=ModelConfigConverter.convert(app_config, user_id=user.id),
                 file_upload_config=file_extra_config,
                 conversation_id=conversation.id if conversation else None,
                 inputs=self._prepare_user_inputs(
