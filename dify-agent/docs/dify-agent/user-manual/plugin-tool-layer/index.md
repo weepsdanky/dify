@@ -19,7 +19,9 @@ it needs to inspect content. File inputs supplied as workspace paths use
 Each prepared tool includes `plugin_unique_identifier` (version and checksum)
 alongside `plugin_id`. The daemon receives it as `X-Plugin-Unique-Identifier`
 and executes that exact plugin package, even if the installed version changes
-during the run. Tool clients are shared only within the same complete identifier.
+during the run. Tool clients are shared only within the same complete identifier,
+and forward `user_id`, `conversation_id`, and `app_id` from `execution_context`
+as top-level daemon session context when present.
 Older configurations can omit the identifier and retain plugin-ID dispatch.
 
 ## Per-operation call limits

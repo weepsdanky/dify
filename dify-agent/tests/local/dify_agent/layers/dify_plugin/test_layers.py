@@ -557,3 +557,78 @@ async def test_native_plugin_tool_keeps_json_output_that_differs_from_the_text()
         result = await invoke_native_tool(deps, tools_layer.Toolset("tools"), "get_item", {})
 
     assert result.output == 'summary{"a": 1}'
+
+
+@pytest.mark.anyio
+async def test_native_plugin_tool_forwards_execution_context_session_ids_without_model_override():
+    captured_payloads = []
+
+    def handler(request):
+        captured_payloads.append(json.loads(request.content))
+        return httpx.Response(200, text=_daemon_stream(_text_frame("ok")))
+
+    ctx_with_conversation = identity().model_copy(
+        update={
+            "user_id": "trusted-user-1",
+            "app_id": "trusted-app-1",
+            "conversation_id": "trusted-conv-1",
+        }
+    )
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        deps = Deps(
+            layers={
+                "tools": {"config": _single_tool_config().model_dump(mode="json"), "state": {}},
+                "execution_context": {"config": ctx_with_conversation.model_dump(mode="json"), "state": {}},
+            },
+            services=Services(client, client, plugin_daemon_api_key="daemon-secret"),
+            run_id="test",
+        )
+        result = await invoke_native_tool(
+            deps,
+            tools_layer.Toolset("tools"),
+            "get_item",
+            {
+                "user_id": "forged-user",
+                "conversation_id": "forged-conv",
+                "app_id": "forged-app",
+            },
+        )
+
+    assert result.output == "ok"
+    assert len(captured_payloads) == 1
+    sent = captured_payloads[0]
+    assert sent["user_id"] == "trusted-user-1"
+    assert sent["conversation_id"] == "trusted-conv-1"
+    assert sent["app_id"] == "trusted-app-1"
+    assert sent["data"]["tool_parameters"] == {
+        "user_id": "forged-user",
+        "conversation_id": "forged-conv",
+        "app_id": "forged-app",
+    }
+
+
+@pytest.mark.anyio
+async def test_native_plugin_tool_omits_absent_optional_session_ids():
+    captured_payloads = []
+
+    def handler(request):
+        captured_payloads.append(json.loads(request.content))
+        return httpx.Response(200, text=_daemon_stream(_text_frame("ok")))
+
+    ctx_without_optional = identity().model_copy(update={"user_id": None, "app_id": None, "conversation_id": None})
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        deps = Deps(
+            layers={
+                "tools": {"config": _single_tool_config().model_dump(mode="json"), "state": {}},
+                "execution_context": {"config": ctx_without_optional.model_dump(mode="json"), "state": {}},
+            },
+            services=Services(client, client, plugin_daemon_api_key="daemon-secret"),
+            run_id="test",
+        )
+        result = await invoke_native_tool(deps, tools_layer.Toolset("tools"), "get_item", {})
+
+    assert result.output == "ok"
+    sent = captured_payloads[0]
+    assert "user_id" not in sent
+    assert "conversation_id" not in sent
+    assert "app_id" not in sent
